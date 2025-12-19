@@ -115,11 +115,11 @@ kubectx
 ### Cluster Deployment
 
 - Refer [CAVE: Deployment Protocol](https://docs.google.com/document/d/1C110QZEWdE4NnAIR7HLStKhff3d4Ha60VJ_W09akj3c/edit?usp=sharing) document
-- lcht-cave hosts one global kubernates cluster and two local kubernates clusters, each local cluster hosts microservices for H01 and Fish1 dataset.
-- Because of Pychunkedgraph version discrepancy, we had to use seperate local clusters.
+- lcht-cave hosts one global Kubernetes cluster and two local Kubernetes clusters, each local cluster hosts microservices for H01 and Fish1 dataset.
+- Because of Pychunkedgraph version discrepancy, we had to use separate local clusters.
 - H01 uses PCG v2, Fish1 uses PCG v3.
 
-## New Dataset Ingestion to CAVE
+### New Dataset Ingestion to CAVE
 
 - Refer [CAVE pipelines](https://github.com/seung-lab/CAVEpipelines/tree/main) repository for details
 
@@ -132,7 +132,7 @@ There are three admin pages.
 - [Infoservice Admin](https://global.brain-wire-test.org/info/admin/)
   - Edit datastack info, segmentation source, skeleton source, synapse table, etc.
 - [Middle auth admin](https://global.brain-wire-test.org/sticky_auth/flask_admin/)
-  - Add a new pychunkedgraph to service table
+  - Add a new pychunkedgraph to the service table
 
 ### User Management
 
@@ -140,21 +140,21 @@ There are three admin pages.
 
 1. Go to the admin panel: https://global.brain-wire-test.org/sticky_auth/admin/#/user
 2. Click "create"
-3. Fill in the user's information, name / email / Affiliation
+3. Fill in the user's information, name / email / affiliation
 4. Assign the user to appropriate groups
 
 #### Understanding Groups and Permissions
 
-Users are organized into groups, and groups have permissions to view or edit datasets.
+Users are organized into groups, and each group has permissions to view or edit datasets.
 
 **Available Groups:**
 
 | Group                | Description                                     |
 | -------------------- | ----------------------------------------------- |
 | default              | All new users are added here automatically      |
-| h01_editors          | Can view and edit H01 data, proofreaders        |
+| **h01_editors**          | Can view and edit H01 data, proofreaders        |
 | h01_public_editors   | Can view and edit H01 public data (datastack)   |
-| fish1_editors        | Can view and edit Fish1 data, proofreaders      |
+| **fish1_editors**        | Can view and edit Fish1 data, proofreaders      |
 | fish1_public_editors | Can view and edit Fish1 public data (datastack) |
 | h01_admin            | Administrative access to H01                    |
 
@@ -326,59 +326,6 @@ kubectl logs <pod-name>
 kubectl logs <pod-name>
 ```
 
-**Common causes:**
-
-1. **JSON Decode Error in Materialization:**
-
-   ```
-   json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)
-   ```
-
-   **Solution:** Add these environment variables:
-
-   ```bash
-   export LIMITS_QUERY_PER_MINUTE=300
-   export LIMITS_FAST_QUERY_PER_MINUTE=2000
-   export LIMITER_URI=redis://${PCG_REDIS_IP}/0
-   export MAT_LIMITER_CATEGORIES={\"query\":\"${LIMITS_QUERY_PER_MINUTE}/minute\",\"fast_query\":\"${LIMITS_FAST_QUERY_PER_MINUTE}/minute\"}
-   ```
-
-2. **Insufficient Memory:**
-   - Increase the machine type (e.g., upgrade to `e2-standard-2`)
-
-#### Redis Connection Timeout
-
-**Symptom:** V3 endpoints timeout while V2 works.
-
-**Solution:**
-
-1. Check Redis instance network configuration in Memorystore console
-2. Verify authorized network matches cluster network
-3. Recreate Redis instance if needed
-
-#### Meshworker OOMKilled
-
-**Symptom:** Meshworker pods crash with `OOMKilled` status.
-
-**Diagnosis:**
-
-1. Check Pub/Sub console for backed up messages
-2. Look at "oldest unacked message age"
-
-**Solution:**
-
-1. Try increasing meshworker memory
-2. If that fails, purge messages and manually remesh
-
-#### Scaling Issues (OAuth Token Error)
-
-**Symptom:** Error about OAuth 2 access token when scaling nodes.
-
-**Workaround:**
-
-1. Create 1 node via command line
-2. Scale up manually in Google Cloud Console
-
 ### Deleting Stuck Pods
 
 ```bash
@@ -426,18 +373,15 @@ FLUSHDB
 | Purpose             | URL                                                                       |
 | ------------------- | ------------------------------------------------------------------------- |
 | User Management     | https://global.brain-wire-test.org/sticky_auth/admin/#/user               |
-| Dataset Permissions | https://global.brain-wire-test.org/sticky_auth/admin/#/dataset            |
-| Group Management    | https://global.brain-wire-test.org/sticky_auth/admin/#/group              |
 | Datastack Admin     | https://global.brain-wire-test.org/info/admin/                            |
 | Service Tables      | https://global.brain-wire-test.org/sticky_auth/flask_admin/servicetable/  |
-| Service Accounts    | https://global.brain-wire-test.org/auth/admin/index.html#/service_account |
 
 ### API Documentation
 
-| Service             | URL                                                   |
+| Service             | URL (H01 or Fish1)                                                   |
 | ------------------- | ----------------------------------------------------- |
-| Materialization API | https://local.brain-wire-test.org/materialize/api/doc |
-| Annotation API      | https://local.brain-wire-test.org/annotation/api/doc  |
+| Materialization API | https://local.brain-wire-test.org/materialize/api/doc or  https://pcgv3local.brain-wire-test.org/materialize/api/doc |
+| Annotation API      | https://local.brain-wire-test.org/annotation/api/doc  or https://pcgv3local.brain-wire-test.org/annotation/api/doc|
 | Info Service        | https://global.brain-wire-test.org/info               |
 
 ### Google Cloud Resources
@@ -445,37 +389,25 @@ FLUSHDB
 | Resource      | URL                                                 |
 | ------------- | --------------------------------------------------- |
 | Cloud Quotas  | https://console.cloud.google.com/iam-admin/quotas   |
-| Pub/Sub       | https://console.cloud.google.com/cloudpubsub/       |
-| BigTable      | https://console.cloud.google.com/bigtable/instances |
+| BigTable      | https://console.cloud.google.com/bigtable/instances | 
 | Cloud Storage | https://console.cloud.google.com/storage/browser    |
 | Cloud SQL     | https://console.cloud.google.com/sql/instances      |
 
 ### GitHub Repositories
 
-| Repository                                                                  | Purpose                   |
-| --------------------------------------------------------------------------- | ------------------------- |
-| [CAVEdeployment](https://github.com/seung-lab/CAVEdeployment)               | Deployment scripts        |
-| [CAVEclient](https://github.com/seung-lab/CAVEclient)                       | Python client for CAVE    |
-| [PyChunkedGraph](https://github.com/seung-lab/PyChunkedGraph)               | Segmentation backend      |
-| [MaterializationEngine](https://github.com/seung-lab/MaterializationEngine) | Materialization service   |
-| [AnnotationEngine](https://github.com/seung-lab/AnnotationEngine)           | Annotation service        |
-| [middle_auth](https://github.com/seung-lab/middle_auth)                     | Authentication service    |
-| [cloud-volume](https://github.com/seung-lab/cloud-volume)                   | Image/segmentation access |
+| Repository                                                                  | Note                                |
+| --------------------------------------------------------------------------- | ----------------------------------- |
+| [CAVEdeployment](https://github.com/seung-lab/CAVEdeployment)               | Deployment scripts                  |
+| CAVE secrets & parameters                                                   | Ask to Jinhan or Jakob              |
+| [CAVEclient](https://github.com/seung-lab/CAVEclient)                       | Python client for CAVE              |
+| [CAVE Scripts](https://github.com/VCG/cave-scripts)                         | Notebooks to interact with the CAVE |
 
-### Client Libraries
+### Dataset Webpages
 
-| Library     | Purpose              | Documentation                                                             |
-| ----------- | -------------------- | ------------------------------------------------------------------------- |
-| CAVEclient  | Access CAVE services | [Docs](https://caveclient.readthedocs.io/)                                |
-| CloudVolume | Access images/meshes | [README](https://github.com/seung-lab/cloud-volume/blob/master/README.md) |
-| MeshParty   | Mesh analysis        | [Docs](https://meshparty.readthedocs.io/)                                 |
-| Navis       | Neuron analysis      | [Docs](https://navis.readthedocs.io/)                                     |
-
-### Token Creation
-
-| Purpose          | URL                                                         |
-| ---------------- | ----------------------------------------------------------- |
-| Create New Token | https://global.brain-wire-test.org/auth/api/v1/create_token |
+| Datatset                                                                    | Source                                        |
+| --------------------------------------------------------------------------- | --------------------------------------------- |
+| [H01 Webpage](https://h01-release.storage.googleapis.com/explore.html)      | Tim Blakely @Google                           |
+| [Fish1 Webpage](https://fish1-release.storage.googleapis.com/index.html)    | [Github](https://github.com/VCG/fish1-release)| 
 
 ---
 
