@@ -243,6 +243,10 @@ Three main service accounts require periodic token renewal:
      ```bash
      ./infrastructure/$ENVIRONMENT/secrets.sh DEPLOYMENT_NAME
      ```
+   - If you are first time to update secrets, you will need to create yamls from templates and gcloud_keys.
+     - ```./infrastructure/$ENVIRONMENT/create_service_accounts.sh DEPLOYMENT_NAME```
+     - ```./infrastructure/$ENVIRONMENT/create_yaml_files_from_templates.sh DEPLOYMENT_NAME```
+
 
 4. **Verify the update:**
    - Check created date in: Google Cloud Console > Kubernetes Engine > Workloads > pychunkedgraph > Configuration
