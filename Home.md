@@ -256,10 +256,14 @@ Three main service accounts require periodic token renewal:
 ### Updating Microservices
 
 #### General Update Process
+1. **Update version in secret repository**
+   - Open `DEPLOYMENT_NAME.sh` file in code editor (e.g. VSCode)
+   - Find environment variable (e.g. ```export PYCG_VERSION=3.1.5```)
+   - Update the version (Refer: https://hub.docker.com/u/caveconnectome)
 
-1. **Apply the updates:**
+2. **Apply the updates:**
    ```bash
-   ./infrastructure/local/update_service.sh
+   ./infrastructure/local/update_service.sh DEPLOYMENT_NAME
    ```
 
 #### Updating Materialization Service
@@ -441,4 +445,4 @@ kubectx
 
 ---
 
-_Last updated: December 2025_
+_Last updated: June 2026_
